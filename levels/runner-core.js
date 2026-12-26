@@ -15,19 +15,28 @@ window.RunnerCore = (function () {
   function generate(seed,level=0) {
     const rng=random(seed), obstacles=[], candy=[], rows=[];
     level=Math.max(0,Math.min(2,level));
-    let safe=1,s=16;
+    // Each level has its own rhythm of wide obstacles and open tree lanes.
+    const patterns=[
+      {actions:["log","branch","log","branch","log","branch"],lanes:[0,1,2,1,0,1]},
+      {actions:["branch","log","log","branch","branch","log"],lanes:[0,2,1,0,2,1]},
+      {actions:["log","log","branch","branch","log","branch"],lanes:[2,0,2,1,0,1]}
+    ];
+    const pattern=patterns[level],mirror=rng()<.5;
+    let safe=1,s=16,wideIndex=0,treeIndex=0,offset=0;
     while(s<LENGTH-12) {
       const kind=rows.length%2===0?"wide":"trees";
       if(kind!=="wide") {
-        const choices=[0,1,2].filter(l=>l!==safe);
-        safe=choices[Math.floor(rng()*choices.length)];
+        const lane=pattern.lanes[treeIndex++%pattern.lanes.length];
+        safe=mirror?2-lane:lane;
       }
-      const action=()=>rng()<.5?"log":"branch";
       const row={s,safe,kind,obstacles:[]};
       function add(lane,type,wide=false) {
         const o={s,lane,type,wide};obstacles.push(o);row.obstacles.push(o);
       }
-      if(kind==="wide") add(1,action(),true);
+      if(kind==="wide") {
+        if(wideIndex>0 && wideIndex%pattern.actions.length===0) offset=Math.floor(rng()*pattern.actions.length);
+        add(1,pattern.actions[(wideIndex+offset)%pattern.actions.length],true);wideIndex++;
+      }
       else {
         for(const lane of [0,1,2]) if(lane!==safe) add(lane,"tree");
       }
