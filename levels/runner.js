@@ -4,7 +4,7 @@ window.RunnerScene = (function () {
   const el=id=>document.getElementById(id);
   const names=["Penguin Ice Land","Blue Forest","Elf Village"];
   let active=false, phase="ready", level=0, track, sim, root, hero, legs, arms, shadow, treats;
-  let crashTime=0, impactStars;
+  let crashTime=0, impactStars, giftMesh;
   const CRASH_DURATION=1.15;
 
   function setPhase(p) {
@@ -142,6 +142,13 @@ window.RunnerScene = (function () {
       const m=template.clone(true); m.position.set((c.lane-1)*C.LANE_WIDTH,1.05,-c.s);
       root.add(m); return m;
     });
+    giftMesh=W.group(root);
+    W.box(giftMesh,0xe94853,0,0,0,.72,.68,.72);
+    W.box(giftMesh,0xffcf5a,0,0,0,.13,.71,.75);
+    W.box(giftMesh,0xffcf5a,0,.32,0,.76,.09,.14);
+    W.ball(giftMesh,0xffcf5a,-.14,.42,0,.16,.09,.1);
+    W.ball(giftMesh,0xffcf5a,.14,.42,0,.16,.09,.1);
+    giftMesh.position.set((track.gift.lane-1)*C.LANE_WIDTH,1.05,-track.gift.s);
     // A visible finish arch.
     for(const x of [-4,4]) {
       W.cone(root,0x976442,x,2,-C.LENGTH,.18,.25,4,8);
@@ -176,13 +183,14 @@ window.RunnerScene = (function () {
     buildScene();
     setPhase("ready");
     GameUI.mode("runner","04 / RUNNER","LEVEL "+(level+1)+" · "+names[level].toUpperCase(),
-      "← → change lane · ↑ jump logs · ↓ slide under branches. Wide obstacles cover every lane. In combos, use the open lane and jump or slide.",
+      "← → change lane · ↑ jump logs · ↓ slide under branches. Logs and branches may cover one, two or three lanes. Collect the gift for a Sugar Bomb.",
       "Start run","ENTER ↵","Back to hub");
     hud(); drawHero(0);
   }
   function enter(index) { active=true; level=Math.max(0,Math.min(2,index||0)); prepare(); }
   function hud() {
     const p=sim.p;
+    GameUI.stats({candy:p.candy,items:[["Gift",p.gift||GameItems.claimed(level)?"Collected":"0 / 1"]]});
     el("runnerDistance").textContent=Math.floor(p.distance)+" / "+C.LENGTH+" m";
     el("runnerCandy").textContent=String(p.candy);
     el("runnerBonus").textContent="+"+(Math.floor(p.candy/10)*10)+"%";
@@ -200,6 +208,9 @@ window.RunnerScene = (function () {
     shadow.material.opacity=.32-p.height*.08;
     shadow.scale.set(.52+p.height*.06,.4+p.height*.05,1);
     root.position.z=p.distance;
+    giftMesh.visible=!track.gift.taken&&!GameItems.claimed(level);
+    giftMesh.position.y=1.05+Math.sin(t*3)*.09;
+    giftMesh.rotation.y=Math.sin(t*2)*.25;
     treats.forEach((m,i)=>{
       m.visible=!track.candy[i].taken;
       m.position.y=1.05+Math.sin(t*3+i)*.09;

@@ -204,6 +204,7 @@ window.BlueScene = (function () {
     piece.position.y=2.7+Math.sin(t*2)*.12;piece.rotation.y=Math.sin(t*1.4)*.2;
     piece.visible=melt<1;
     if(melt===1) piece.visible=true;
+    GameUI.stats({time:Math.ceil(sim.time),items:[["Gift",GameItems.claimed(1)?"Collected":"0 / 1"],["Red berries",sim.red+" / 6"],["Wood",sim.wood+" / 4"]]});
     el("blueTime").textContent=Math.ceil(sim.time)+"s";
     el("blueWood").textContent=sim.wood+" / 4";
     el("blueRed").textContent=sim.red+" / 6";

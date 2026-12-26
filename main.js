@@ -1,8 +1,27 @@
 /* Scene switching, controls, rendering and snowfall. */
 window.GameUI = (function () {
   const el=id=>document.getElementById(id);
-  let secondaryAction=null;
+  let secondaryAction=null, candy=0;
+  function stats(data){
+    if(data.candy!==undefined)candy=data.candy;
+    const host=el("inventoryHud");
+    const rows=data.shots!==undefined?
+      [["Shots fired",data.shots],["Bombs left",data.bombs]]:
+      [["Candy canes",candy],...(data.time!==undefined?[["Time left",data.time+"s"]]:[]),...(data.items||[])];
+    const signature=JSON.stringify(rows);
+    if(host.dataset.rows!==signature){
+      host.replaceChildren();
+      for(const [label,value] of rows){
+        const row=document.createElement("div"),name=document.createElement("span"),count=document.createElement("strong");
+        name.textContent=label;count.textContent=String(value);row.append(name,count);host.append(row);
+      }
+      host.dataset.rows=signature;
+    }
+    host.hidden=false;document.body.classList.add("inventory-visible");
+  }
   function mode(name,chapter,kicker,caption,action,hint,secondary) {
+    el("inventoryHud").hidden=true;document.body.classList.remove("inventory-visible");
+    if(name==="hub"||name==="title")candy=0;
     window.GameSound?.scene(name);
     if(kicker==="GAME OVER") window.GameSound?.play("over");
     el("chapter").textContent=chapter;
@@ -39,7 +58,7 @@ window.GameUI = (function () {
   el("secondary").addEventListener("click",()=>{
     if(secondaryAction) { secondaryAction(); el("primary").focus({preventScroll:true}); }
   });
-  return {mode,tag};
+  return {mode,tag,stats};
 })();
 
 window.GameWorld = (function () {

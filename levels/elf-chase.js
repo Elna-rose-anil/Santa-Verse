@@ -97,6 +97,7 @@ window.ElfScene=(function(){
     const cam=GameWorld.camera,f=Math.max(1,1.45/cam.aspect);
     cam.position.set(0,11.5*f,-row*2.7+6.5*f);cam.lookAt(0,.15,-row*2.7-5);cam.updateMatrixWorld();
     el("elfDistance").textContent=String(Math.max(0,sim.elfRow-sim.row))+" blocks";
+    GameUI.stats({items:[["Gift",GameItems.claimed(2)?"Collected":"0 / 1"]]});
     el("elfCandy").textContent=String(sim.collected.length);
     el("elfPrompt").textContent=sim.lastCandy>0?"Candy slows the elf!":"Gold ring marks your next block";
   }

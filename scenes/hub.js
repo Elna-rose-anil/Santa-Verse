@@ -96,7 +96,7 @@ window.HubScene = (function () {
     }
   }
   function resetProgress() {
-    completed=[false,false,false];save();
+    completed=[false,false,false];save();window.GameItems?.reset();
     try {localStorage.removeItem("santaverse.finale.v1");localStorage.removeItem("santaverse.boss.v1");} catch (_) {}
   }
   return {enter,start,update,resetWalk,completeLevel,resetProgress,

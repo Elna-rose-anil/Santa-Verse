@@ -24,6 +24,7 @@
         <div class="hub-labels" id="hubLabels"></div>
       </div>
       <div class="world" id="world"></div>
+      <div id="inventoryHud" class="inventory-hud" hidden aria-label="Game items"></div>
       <div class="runner-hud" id="runnerHud" hidden>
         <div class="runner-stats">
           <div><small>DISTANCE</small><strong id="runnerDistance">0 / 320 m</strong></div>
@@ -111,15 +112,10 @@
         <div class="boss-life enemy"><span>Krampus</span><div><i id="bossEnemyFill"></i></div></div>
         <button class="runner-pause" id="bossPause">Pause · Esc</button>
         <div id="bossWarning" class="boss-warning" role="status"></div>
-        <div id="bossAbilities" class="boss-abilities" hidden>
-          <span>C · Golden fist <b id="bossFistCd">Ready</b></span>
-          <span>V · Gift bomb <b id="bossGiftCd">Ready</b></span>
-          <span class="boss-meter"><b id="bossBurstLabel">E · Starburst 0%</b><i><u id="bossMeterFill"></u></i></span>
-        </div>
         <div class="boss-touch">
           <button data-boss="left">←</button><button data-boss="right">→</button>
-          <button data-boss="jump">Jump</button><button data-boss="blast">Blast</button><button data-boss="dodge">Dodge</button>
-          <button data-boss="fist">Fist</button><button data-boss="gift">Gift</button><button data-boss="burst">Starburst</button>
+          <button data-boss="jump">Jump</button><button data-boss="blast">Star shot</button>
+          <button data-boss="bomb">Sugar Bomb</button>
         </div>
       </div>
       <div id="finaleArt" class="finale-art" hidden>

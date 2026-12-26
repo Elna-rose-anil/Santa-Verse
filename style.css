@@ -215,3 +215,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 .boss-meter i{display:block;width:100%;height:7px;border-radius:5px;background:#46364c;overflow:hidden}
 .boss-meter u{display:block;height:100%;width:0;background:linear-gradient(90deg,#e78a23,#ffe78c);text-decoration:none}
 @media(pointer:coarse){.boss-abilities{bottom:125px;gap:5px;padding:5px}.boss-touch{flex-wrap:wrap;max-width:70%}}
+
+/* Shared item counters */
+.inventory-hud{position:absolute;top:clamp(12px,2.5vh,26px);left:clamp(14px,3vw,42px);z-index:8;pointer-events:none;display:grid;gap:5px;padding:10px 13px;background:#102139e8;border:1px solid #7594b5;border-radius:12px;color:#f4f8ff;min-width:135px;font-size:clamp(11px,1.1vw,16px)}
+.inventory-hud[hidden]{display:none}
+.inventory-hud>div{display:flex;justify-content:space-between;gap:16px}
+.inventory-hud strong{color:#ffda86}
+.inventory-visible .runner-stats{display:none}
+.inventory-visible .boss-life:not(.enemy){left:35%;width:25%}
+@media(max-width:600px){.inventory-hud{min-width:105px;padding:6px 8px}.inventory-hud>div{gap:8px}.inventory-visible .boss-life:not(.enemy){left:42%;width:23%}}

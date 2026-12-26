@@ -112,6 +112,7 @@ window.FightScene = (function () {
     el(id).style.top=((-v.y*.5+.5)*stage.clientHeight)+"px";
   }
   function draw() {
+    GameUI.stats({items:[["Gift",GameItems.claimed(0)?"Collected":"0 / 1"]]});
     const p=sim.p,e=sim.enemy,t=visualTime;
     camera();
     santa.position.set(p.x,.04+Math.sin(t*5)*.018,.65);

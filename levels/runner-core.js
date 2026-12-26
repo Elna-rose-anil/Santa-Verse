@@ -1,3 +1,26 @@
+/* Saved runner gifts and Sugar Bomb inventory. */
+window.GameItems=(function(){
+  const key="santaverse.sugar.v1";
+  let data={bombs:0,claimed:[false,false,false]};
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||"null");
+    if(saved && Array.isArray(saved.claimed)){
+      data.bombs=Math.max(0,Math.min(3,Math.floor(Number(saved.bombs)||0)));
+      data.claimed=[0,1,2].map(i=>saved.claimed[i]===true);
+    }
+  }catch(_){}
+  function save(){try{localStorage.setItem(key,JSON.stringify(data));}catch(_){}}
+  return {
+    get bombs(){return data.bombs;},
+    claimed(i){return data.claimed[i]===true;},
+    claim(i){
+      if(i<0||i>2||data.claimed[i]||data.bombs>=3)return false;
+      data.claimed[i]=true;data.bombs++;save();return true;
+    },
+    spend(){if(data.bombs<=0)return false;data.bombs--;save();return true;},
+    reset(){data={bombs:0,claimed:[false,false,false]};save();}
+  };
+})();
 /* Deterministic runner rules, independent of rendering. */
 window.RunnerCore = (function () {
   const LENGTH=320, SPEED=11, LANE_WIDTH=2.5, JUMP=.82, SLIDE=.78;
@@ -56,11 +79,13 @@ window.RunnerCore = (function () {
       const gap=Math.max(speed(s,level)*1.1,(22-1.8*progress-level*.2)*.7)+rng()*.25;
       s+=gap;
     }
-    return {seed,level,obstacles,candy,rows,length:LENGTH};
+    const giftRow=rows.find(r=>r.kind==="trees");
+    const gift={s:giftRow.s+4.5,lane:giftRow.safe,taken:false};
+    return {seed,level,obstacles,candy,rows,gift,length:LENGTH};
   }
   function simulation(track) {
     const p={lane:1,x:0,distance:0,jumpTime:0,slideTime:0,height:0,
-      candy:0,status:"running",hit:null};
+      candy:0,gift:false,status:"running",hit:null};
     function press(action) {
       if(p.status!=="running") return;
       const lane=p.lane;
@@ -90,6 +115,13 @@ window.RunnerCore = (function () {
       for(const c of track.candy) {
         if(!c.taken && Math.abs(c.s-p.distance)<1.1 && Math.abs((c.lane-1)*LANE_WIDTH-p.x)<.85) {
           c.taken=true; p.candy++; window.GameSound?.play("candy");
+        }
+      }
+      const gift=track.gift;
+      if(gift&&!gift.taken&&!window.GameItems.claimed(track.level)&&
+        Math.abs(gift.s-p.distance)<1.1 && Math.abs((gift.lane-1)*LANE_WIDTH-p.x)<.85){
+        if(window.GameItems.claim(track.level)){
+          gift.taken=true;p.gift=true;window.GameSound?.play("gift");
         }
       }
       if(p.distance>=track.length) p.status="complete";
