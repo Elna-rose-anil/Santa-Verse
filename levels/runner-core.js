@@ -22,7 +22,14 @@ window.RunnerCore = (function () {
       {actions:["log","log","branch","branch","log","branch"],lanes:[2,0,2,1,0,1]}
     ];
     const pattern=patterns[level],mirror=rng()<.5;
-    let safe=1,s=16,wideIndex=0,treeIndex=0,offset=0;
+    let safe=1,s=16,wideIndex=0,treeIndex=0,offset=0,spans=[];
+    function nextSpan(){
+      if(!spans.length){
+        spans=[1,2,3];
+        for(let i=2;i>0;i--){const j=Math.floor(rng()*(i+1));[spans[i],spans[j]]=[spans[j],spans[i]];}
+      }
+      return spans.pop();
+    }
     while(s<LENGTH-12) {
       const kind=rows.length%2===0?"wide":"trees";
       if(kind!=="wide") {
@@ -30,12 +37,14 @@ window.RunnerCore = (function () {
         safe=mirror?2-lane:lane;
       }
       const row={s,safe,kind,obstacles:[]};
-      function add(lane,type,wide=false) {
-        const o={s,lane,type,wide};obstacles.push(o);row.obstacles.push(o);
+      function add(lane,type,span=1) {
+        const o={s,lane,type,span,wide:span===3};obstacles.push(o);row.obstacles.push(o);
       }
       if(kind==="wide") {
         if(wideIndex>0 && wideIndex%pattern.actions.length===0) offset=Math.floor(rng()*pattern.actions.length);
-        add(1,pattern.actions[(wideIndex+offset)%pattern.actions.length],true);wideIndex++;
+        const span=nextSpan();
+        const center=span===3?1:span===2?(rng()<.5?.5:1.5):Math.floor(rng()*3);
+        add(center,pattern.actions[(wideIndex+offset)%pattern.actions.length],span);wideIndex++;
       }
       else {
         for(const lane of [0,1,2]) if(lane!==safe) add(lane,"tree");
@@ -70,7 +79,7 @@ window.RunnerCore = (function () {
       p.slideTime=Math.max(0,p.slideTime-dt);
       p.height=p.jumpTime>0?Math.sin(Math.PI*(1-p.jumpTime/JUMP))*1.65:0;
       for(const o of track.obstacles) {
-        const halfWidth=o.wide?3.9:.85;
+        const halfWidth=o.type==="tree" ? .85 : (o.span||(o.wide?3:1))*LANE_WIDTH/2+.15;
         if(Math.abs(o.s-p.distance)>1.05 || Math.abs((o.lane-1)*LANE_WIDTH-p.x)>halfWidth) continue;
         const feet=p.height,head=feet+(p.slideTime>0?1.15:2.6);
         const clearsLog=o.type==="log" && p.jumpTime>0 && feet>.65;

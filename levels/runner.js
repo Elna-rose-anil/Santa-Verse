@@ -77,7 +77,10 @@ window.RunnerScene = (function () {
   }
   function obstacle(parent,o) {
     const g=W.group(parent); g.position.set((o.lane-1)*C.LANE_WIDTH,0,-o.s);
-    if(o.wide) g.scale.x=o.type==="log" ? 4 : 3.35;
+    if(o.span>1 || o.wide) {
+      const span=o.span||3;
+      g.scale.x=o.type==="log" ? (span===3?4:2.56) : (span===3?3.35:2.23);
+    }
     if(o.type==="tree") {
       W.pine(g,0,0,0,3.5);
       W.ball(g,0xb6d5e9,0,.03,0,.95,.16,.8);
