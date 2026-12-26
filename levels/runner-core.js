@@ -1,0 +1,91 @@
+/* Deterministic runner rules, independent of rendering. */
+window.RunnerCore = (function () {
+  const LENGTH=320, SPEED=11, LANE_WIDTH=2.5, JUMP=.82, SLIDE=.78;
+  function random(seed) {
+    return function () {
+      seed=(seed+0x6D2B79F5) | 0;
+      let t=Math.imul(seed ^ seed>>>15,1|seed);
+      t^=t+Math.imul(t ^ t>>>7,61|t);
+      return ((t ^ t>>>14)>>>0)/4294967296;
+    };
+  }
+  function speed(distance,level=0) {
+    return 14.7+Math.max(0,Math.min(2,level))*1.0+3.2*Math.min(1,Math.max(0,distance/LENGTH));
+  }
+  function generate(seed,level=0) {
+    const rng=random(seed), obstacles=[], candy=[], rows=[];
+    level=Math.max(0,Math.min(2,level));
+    let safe=1,s=16;
+    while(s<LENGTH-12) {
+      const kind=rows.length%2===0?"wide":"trees";
+      if(kind!=="wide") {
+        const choices=[0,1,2].filter(l=>l!==safe);
+        safe=choices[Math.floor(rng()*choices.length)];
+      }
+      const action=()=>rng()<.5?"log":"branch";
+      const row={s,safe,kind,obstacles:[]};
+      function add(lane,type,wide=false) {
+        const o={s,lane,type,wide};obstacles.push(o);row.obstacles.push(o);
+      }
+      if(kind==="wide") add(1,action(),true);
+      else {
+        for(const lane of [0,1,2]) if(lane!==safe) add(lane,"tree");
+      }
+      candy.push({s:s+2,lane:safe,taken:false});
+      rows.push(row);
+      // Preserve at least 1.1 seconds between rows for reaction and lane changes.
+      const progress=s/LENGTH;
+      const gap=Math.max(speed(s,level)*1.1,(22-1.8*progress-level*.2)*.7)+rng()*.25;
+      s+=gap;
+    }
+    return {seed,level,obstacles,candy,rows,length:LENGTH};
+  }
+  function simulation(track) {
+    const p={lane:1,x:0,distance:0,jumpTime:0,slideTime:0,height:0,
+      candy:0,status:"running",hit:null};
+    function press(action) {
+      if(p.status!=="running") return;
+      const lane=p.lane;
+      if(action==="left") p.lane=Math.max(0,p.lane-1);
+      if(action==="right") p.lane=Math.min(2,p.lane+1);
+      if(p.lane!==lane) window.GameSound?.play("lane");
+      if(action==="jump" && p.jumpTime<=0 && p.slideTime<=0) {p.jumpTime=JUMP;window.GameSound?.play("jump");}
+      if(action==="slide" && p.jumpTime<=0 && p.slideTime<=0) {p.slideTime=SLIDE;window.GameSound?.play("slide");}
+    }
+    function advance(dt) {
+      if(p.status!=="running") return;
+      p.distance=Math.min(track.length,p.distance+speed(p.distance,track.level)*dt);
+      const target=(p.lane-1)*LANE_WIDTH;
+      p.x+=Math.sign(target-p.x)*Math.min(Math.abs(target-p.x),16*dt);
+      p.jumpTime=Math.max(0,p.jumpTime-dt);
+      p.slideTime=Math.max(0,p.slideTime-dt);
+      p.height=p.jumpTime>0?Math.sin(Math.PI*(1-p.jumpTime/JUMP))*1.65:0;
+      for(const o of track.obstacles) {
+        const halfWidth=o.wide?3.9:.85;
+        if(Math.abs(o.s-p.distance)>1.05 || Math.abs((o.lane-1)*LANE_WIDTH-p.x)>halfWidth) continue;
+        const feet=p.height,head=feet+(p.slideTime>0?1.15:2.6);
+        const clearsLog=o.type==="log" && p.jumpTime>0 && feet>.65;
+        const clearsBranch=o.type==="branch" && p.slideTime>0 && head<1.42;
+        if(clearsLog || clearsBranch) continue;
+        p.status="lost"; p.hit=o.type; window.GameSound?.play("crash"); return;
+      }
+      for(const c of track.candy) {
+        if(!c.taken && Math.abs(c.s-p.distance)<1.1 && Math.abs((c.lane-1)*LANE_WIDTH-p.x)<.85) {
+          c.taken=true; p.candy++; window.GameSound?.play("candy");
+        }
+      }
+      if(p.distance>=track.length) p.status="complete";
+    }
+    function step(dt) {
+      // Small substeps retain lane and vertical motion during slow frames.
+      if(!Number.isFinite(dt) || dt<=0)return;
+      let remaining=dt;
+      while(remaining>0 && p.status==="running"){
+        const slice=Math.min(remaining,1/120);
+        advance(slice);remaining-=slice;
+      }
+    }
+    return {p,press,step};
+  }
+  return {generate,simulation,random,speed,LENGTH,SPEED,LANE_WIDTH,JUMP,SLIDE};
+})();

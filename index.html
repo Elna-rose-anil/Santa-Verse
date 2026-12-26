@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>Santaverse: The Shattered Star</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span> SANTAVERSE <small>CHRISTMAS ADVENTURE</small></span></div>
+      <div class="chapter" id="chapter">01 / TITLE</div>
+    </header>
+    <section class="stage" id="stage" aria-label="Game scene">
+      <div class="cover" id="cover"></div>
+      <div class="story-art" id="storyArt" hidden></div>
+      <div class="hub-art" id="hubArt" hidden>
+        <img class="hub-backdrop" src="assets/portal-hub.jpg" alt="Three magical portals in an enchanted landscape">
+        <div class="hub-glow" aria-hidden="true"></div>
+        <div class="hub-santa-shadow" id="hubSantaShadow" aria-hidden="true"></div>
+        <img class="hub-santa" id="hubSanta" src="assets/santa-run/00.png" alt="Full-body Santa">
+        <div class="hub-labels" id="hubLabels"></div>
+      </div>
+      <div class="world" id="world"></div>
+      <div class="runner-hud" id="runnerHud" hidden>
+        <div class="runner-stats">
+          <div><small>DISTANCE</small><strong id="runnerDistance">0 / 320 m</strong></div>
+          <div><small>CANDY CANES</small><strong id="runnerCandy">0</strong></div>
+          <div><small>STRENGTH BONUS</small><strong id="runnerBonus">+0%</strong></div>
+        </div>
+        <button class="runner-pause" id="runnerPause">Pause · Esc</button>
+        <div class="runner-impact" id="runnerImpact" hidden>Ouch!</div>
+        <div class="runner-touch">
+          <button data-runner-action="left" aria-label="Move left">←</button>
+          <button data-runner-action="right" aria-label="Move right">→</button>
+          <button data-runner-action="jump" aria-label="Jump">↑</button>
+          <button data-runner-action="slide" aria-label="Slide">↓</button>
+        </div>
+      </div>
+      <div class="runner-result" id="runnerResult" role="status" hidden>
+        <strong>GAME OVER</strong>
+        <span>Press Enter to retry this race</span>
+      </div>
+      <div class="fight-hud" id="fightHud" hidden>
+        <div class="fight-life santa-life" id="santaLife" role="progressbar" aria-label="Santa life">
+          <span>Santa</span><div><i id="santaLifeFill"></i></div><small id="santaLifeText"></small>
+        </div>
+        <div class="fight-life penguin-life" id="penguinLife" role="progressbar" aria-label="Penguin life">
+          <span>Penguin</span><div><i id="penguinLifeFill"></i></div><small id="penguinLifeText"></small>
+        </div>
+        <button class="runner-pause" id="fightPause">Pause · Esc</button>
+        <div class="fight-touch">
+          <button data-fight-action="left" aria-label="Move left">←</button>
+          <button data-fight-action="right" aria-label="Move right">→</button>
+          <button data-fight-action="duck">Duck</button>
+          <button data-fight-action="throw">Throw</button>
+        </div>
+      </div>
+      <div class="runner-result fight-result" id="fightResult" role="status" hidden>
+        <div class="star-piece" id="fightPiece" aria-hidden="true" hidden></div>
+        <strong id="fightResultTitle"></strong>
+        <span id="fightResultText"></span>
+      </div>
+      <div class="blue-hud" id="blueHud" hidden>
+        <div class="runner-stats">
+            <div><small>TIME</small><strong id="blueTime">90s</strong></div>
+            <div><small>WOOD</small><strong id="blueWood">0 / 4</strong></div>
+            <div><small>RED BERRIES</small><strong id="blueRed">0 / 6</strong></div>
+        </div>
+        <button class="runner-pause" id="bluePause">Pause · Esc</button>
+        <div class="blue-prompt" id="bluePrompt" aria-live="polite"></div>
+        <div class="blue-touch">
+          <button data-blue-action="left" aria-label="Move left">←</button>
+          <button data-blue-action="up" aria-label="Move up">↑</button>
+          <button data-blue-action="down" aria-label="Move down">↓</button>
+          <button data-blue-action="right" aria-label="Move right">→</button>
+        </div>
+      </div>
+      <div class="runner-result fight-result" id="blueResult" role="status" hidden>
+        <div class="star-piece" id="bluePiece" aria-hidden="true" hidden></div>
+        <strong id="blueResultTitle"></strong>
+        <span id="blueResultText"></span>
+      </div>
+      <div class="elf-hud" id="elfHud" hidden>
+        <div class="runner-stats">
+          <div><small>ELF AHEAD</small><strong id="elfDistance">3 blocks</strong></div>
+          <div><small>CANDY</small><strong id="elfCandy">0</strong></div>
+        </div>
+        <button class="runner-pause" id="elfPause">Pause · Esc</button>
+        <div class="elf-prompt" id="elfPrompt"></div>
+        <div class="elf-keys" aria-label="Chase controls">
+          <span><kbd>←</kbd> <kbd>→</kbd> Select block</span>
+          <span><kbd>↑</kbd> Jump</span>
+          <span><kbd>Esc</kbd> Pause</span>
+        </div>
+        <div class="elf-touch">
+          <button data-elf-action="left" aria-label="Select left block">←</button>
+          <button data-elf-action="right" aria-label="Select right block">→</button>
+          <button data-elf-action="jump">Jump ↑</button>
+        </div>
+      </div>
+      <div class="runner-result fight-result" id="elfResult" role="status" hidden>
+        <div class="star-piece" id="elfPiece" aria-hidden="true" hidden></div>
+        <strong id="elfResultTitle"></strong><span id="elfResultText"></span>
+      </div>
+      <div id="bossOverlay" class="boss-overlay" hidden><strong>Krampus's Fortress</strong></div>
+      <div id="bossHud" class="boss-hud" hidden>
+        <div class="boss-life"><span>Santa</span><div><i id="bossSantaFill"></i></div></div>
+        <div class="boss-life enemy"><span>Krampus</span><div><i id="bossEnemyFill"></i></div></div>
+        <button class="runner-pause" id="bossPause">Pause · Esc</button>
+        <div id="bossWarning" class="boss-warning" role="status"></div>
+        <div id="bossAbilities" class="boss-abilities" hidden>
+          <span>C · Golden fist <b id="bossFistCd">Ready</b></span>
+          <span>V · Gift bomb <b id="bossGiftCd">Ready</b></span>
+          <span class="boss-meter"><b id="bossBurstLabel">E · Starburst 0%</b><i><u id="bossMeterFill"></u></i></span>
+        </div>
+        <div class="boss-touch">
+          <button data-boss="left">←</button><button data-boss="right">→</button>
+          <button data-boss="jump">Jump</button><button data-boss="blast">Blast</button><button data-boss="dodge">Dodge</button>
+          <button data-boss="fist">Fist</button><button data-boss="gift">Gift</button><button data-boss="burst">Starburst</button>
+        </div>
+      </div>
+      <div id="finaleArt" class="finale-art" hidden>
+        <div id="finaleBoardWrap" class="finale-board-wrap">
+          <h2>Assemble the Star</h2>
+          <p>Drag each fragment to its matching number.</p>
+          <svg id="starBoard" viewBox="0 0 900 440" aria-label="Star assembly board"></svg>
+          <div id="starStatus" role="status" aria-live="polite"></div>
+        </div>
+        <div id="finaleCelebration" class="finale-celebration" hidden>
+          <div class="celebration-sparks" aria-hidden="true"></div>
+          <svg id="endingStar" viewBox="-190 -190 380 380" aria-label="The restored golden star"></svg>
+          <h2>Christmas is Saved!</h2>
+          <p>The star shines again. Christmas magic has returned.</p>
+        </div>
+      </div>
+      <canvas id="snow" aria-hidden="true"></canvas>
+      <div class="cover-shade" id="coverShade"></div>
+      <div class="title-lockup" id="titleLockup">
+        <div class="eyebrow"><span></span> A CHRISTMAS ADVENTURE <span></span></div>
+        <h1>SANTAVERSE</h1>
+        <p>The Shattered Star</p>
+      </div>
+      <div class="scene-tag" id="sceneTag" hidden></div>
+    </section>
+    <section class="control-panel">
+      <div class="panel-copy">
+        <div class="kicker" id="kicker">THE ADVENTURE BEGINS</div>
+        <p id="caption">A magical star. Three distant worlds. One Christmas to save.</p>
+        <span class="sr-only" id="announcement" aria-live="polite"></span>
+      </div>
+      <div class="actions">
+        <button id="secondary" class="secondary" hidden></button>
+        <button id="primary" class="primary"><span id="actionText">Enter adventure</span><kbd id="keyHint">ENTER ↵</kbd></button>
+      </div>
+    </section>
+    <footer><span>✧ &nbsp; NORTH POLE • WINTER NIGHT</span><span>STEP 01 &nbsp; / &nbsp; STORY PROLOGUE</span></footer>
+  </main>
+  <!-- Bundled from the CDN for file:// and offline use. Normal script tags only. -->
+  <script src="vendor/three.min.js"></script>
+  <script>if (!window.THREE) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>');</script>
+  <script src="sound.js"></script>
+  <script src="scenes/world.js"></script>
+  <script src="scenes/title.js"></script>
+  <script src="scenes/story.js"></script>
+  <script src="scenes/hub.js"></script>
+  <script src="levels/runner-core.js"></script>
+  <script src="levels/runner.js"></script>
+  <script src="levels/snowball-core.js"></script>
+  <script src="levels/penguin-fight.js"></script>
+  <script src="levels/forest-core.js"></script>
+  <script src="levels/blue-forest.js"></script>
+  <script src="levels/elf-core.js"></script>
+  <script src="levels/elf-chase.js"></script>
+  <script src="scenes/star-core.js"></script>
+  <script src="scenes/finale.js"></script>
+  <script src="levels/boss-core.js"></script>
+  <script src="levels/krampus-boss.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
