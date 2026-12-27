@@ -1,5 +1,7 @@
 # Santaverse: The Shattered Star
 
+**[Play Santa-Verse on Vercel](https://santa-verse-ochre.vercel.app)**
+
 ## Run
 
 Double-click `index.html` in a modern desktop browser with WebGL enabled. Keep the entire Santaverse folder together. No installation, server or build step is required. Three.js r149 is bundled locally from the CDN for offline use.
